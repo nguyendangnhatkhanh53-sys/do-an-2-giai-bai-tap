@@ -1,0 +1,16 @@
+# Thư viện cốt lõi cho giao diện web & xử lý ảnh cơ bản
+# Dùng opencv-python-headless để chạy mượt trên Linux server (Streamlit Cloud) không bị lỗi thiếu libGL
+streamlit>=1.51.0
+opencv-python-headless>=4.10.0
+numpy>=1.26.0
+pillow>=10.4.0
+python-dotenv>=1.0.1
+requests>=2.32.0
+
+# Gemini API (cho tool2_keywords.py / postprocess.py)
+google-genai>=1.0.0
+
+# --- Bỏ dấu # ở 1 trong 2 thư viện OCR bên dưới sau khi Hoàng chốt ---
+# easyocr>=1.7.1
+# paddlepaddle>=2.6.0
+# paddleocr>=2.8.0
