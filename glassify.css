@@ -44,7 +44,36 @@
    ========================================================================== */
 html, body, [class*="css"], .stApp {
     font-family: var(--font-sans);
-    color: var(--ink-primary);
+    color: var(--ink-primary) !important;
+    color-scheme: light;
+}
+
+/* Force crisp ink text & cobalt accent even if Streamlit Cloud runs in Dark theme */
+[data-testid="stWidgetLabel"] p,
+[data-testid="stCheckbox"] label p,
+[data-testid="stToggle"] label p,
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploaderDropzoneInstructions"] span,
+[data-testid="stFileUploaderDropzoneInstructions"] small,
+[data-testid="stFileUploaderDropzone"] small {
+    color: var(--ink-primary) !important;
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"] small,
+[data-testid="stFileUploaderDropzone"] small {
+    color: var(--ink-muted) !important;
+}
+
+[data-testid="stTabs"] button[role="tab"] p {
+    color: inherit !important;
+}
+
+[data-testid="stToggle"] [data-baseweb="checkbox"] > div:first-child {
+    background-color: rgba(148, 163, 184, 0.45) !important;
+}
+
+[data-testid="stToggle"] [data-baseweb="checkbox"]:has(input:checked) > div:first-child {
+    background-color: var(--accent) !important;
 }
 
 [data-testid="stAppViewContainer"] {
@@ -449,6 +478,53 @@ html, body, [class*="css"], .stApp {
     justify-content: flex-end;
     height: 100%;
     min-height: 38px;
+}
+
+/* ==========================================================================
+   Cursor-Reactive Glass Card Sheen
+   ========================================================================== */
+.glass-hero,
+.glass-result-card,
+.glass-metric-tile,
+.glass-module-card,
+[data-testid="stVerticalBlockBorderWrapper"] {
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-hero::after,
+.glass-result-card::after,
+.glass-metric-tile::after,
+.glass-module-card::after,
+[data-testid="stVerticalBlockBorderWrapper"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: radial-gradient(
+        280px circle at var(--card-mx, -200px) var(--card-my, -200px),
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(59, 130, 246, 0.14) 38%,
+        rgba(6, 182, 212, 0.06) 58%,
+        transparent 75%
+    );
+}
+
+.gfx-card-lit::after {
+    opacity: 1 !important;
+}
+
+/* Keep the zero-height cursor FX mount slot invisible */
+.st-key-glassify_cursor_fx_root {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
 }
 
 /* ==========================================================================

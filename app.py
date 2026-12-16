@@ -32,6 +32,7 @@ from dotenv import load_dotenv
 from PIL import Image, ImageOps
 
 from cropper import render_image_cropper
+from cursor_fx import mount_cursor_fx
 
 try:
     import cv2
@@ -205,6 +206,7 @@ st.set_page_config(
 css_path = Path(__file__).with_name("glassify.css")
 if css_path.exists():
     st.html(css_path)
+mount_cursor_fx()
 
 PIPELINE_STEPS = [
     ("01", "OpenCV", "preprocess"),
