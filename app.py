@@ -2,14 +2,11 @@
 app.py — Giao diện Web (Streamlit) & Tích hợp Pipeline Đồ án Thị giác Máy tính
 Chạy lệnh: streamlit run app.py
 
-Quy ước hàm đầu vào / đầu ra cho các thành viên trong nhóm:
-1. preprocess.py     (Thành):  run(image_bgr: np.ndarray) -> np.ndarray
-2. tool1_ocr.py      (Hoàng):  run(processed_img: np.ndarray) -> str
-3. tool2_keywords.py (Sơn):    run(raw_text: str) -> str
-4. tool3_search.py   (Dũng):   run(query: str) -> list[dict]
+Quy ước hàm đầu vào / đầu ra cho các module:
+1. tool1_ocr.py      (Hoàng):  run(processed_img: np.ndarray) -> str
+2. tool2_keywords.py (Sơn):    run(raw_text: str) -> str
+3. tool3_search.py   (Dũng):   run(query: str) -> list[dict]
    # Mỗi dict gồm: {"title": str, "link": str, "snippet": str}
-5. postprocess.py    (Hiếu):   run(results: list[dict], raw_text: str) -> list[dict]
-   # Trả về danh sách đã lọc/xếp hạng cùng định dạng, có thể kèm thêm "summary": str
 """
 
 from __future__ import annotations
@@ -19,7 +16,6 @@ import html
 import importlib
 import io
 import os
-import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -53,11 +49,9 @@ except Exception:
 # 1. Tự động nạp các module của nhóm (nếu có trong cùng thư mục)
 # ---------------------------------------------------------------------------
 MODULE_SPECS = [
-    ("preprocess", "Thành — Tiền xử lý OpenCV"),
     ("tool1_ocr", "Hoàng — Nhận diện OCR"),
     ("tool2_keywords", "Sơn — Tách từ khóa (Gemini)"),
     ("tool3_search", "Dũng — Tìm kiếm lời giải"),
-    ("postprocess", "Hiếu — Lọc & tổng hợp kết quả"),
 ]
 
 
@@ -76,7 +70,7 @@ def load_team_modules() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 2. Hàm giả lập (Mock) để chạy thử giao diện ngay khi nhóm chưa ghép đủ code
+# 2. Xử lý ảnh OpenCV tích hợp & Tiện ích kết quả
 # ---------------------------------------------------------------------------
 def compute_opencv_stages(
     image_bgr: np.ndarray,
@@ -146,51 +140,16 @@ def apply_opencv_preprocess(
     return stages["thresh"], computed_t
 
 
-def mock_preprocess(image_bgr: np.ndarray) -> np.ndarray:
-    return apply_opencv_preprocess(image_bgr)[0]
-
-
-def mock_ocr(_processed_img: np.ndarray) -> str:
-    return (
-        "Câu 1: Giải phương trình bậc hai x^2 - 5x + 6 = 0 "
-        "và tính tổng bình phương hai nghiệm."
-    )
-
-
-def mock_keywords(raw_text: str) -> str:
-    cleaned = " ".join(raw_text.split())
-    stripped = re.sub(r"^(?:câu|bài)\s*\d+\s*[:.)\-]?\s*", "", cleaned, flags=re.IGNORECASE)
-    return stripped[:180] if stripped else cleaned[:180]
-
-
-def mock_search(query: str) -> list[dict[str, str]]:
-    return [
-        {
-            "title": f"Lời giải chi tiết: {query} - VietJack",
-            "link": "https://vietjack.com/",
-            "snippet": "Ta có Δ = (-5)^2 - 4.1.6 = 1 > 0. Phương trình có hai nghiệm phân biệt x1 = 2, x2 = 3...",
-        },
-        {
-            "title": f"Hướng dẫn giải nhanh: {query} - Loigiaihay",
-            "link": "https://loigiaihay.com/",
-            "snippet": "Áp dụng hệ thức Vi-ét: x1 + x2 = 5, x1.x2 = 6. Suy ra x1^2 + x2^2 = (x1 + x2)^2 - 2x1x2 = 13.",
-        },
-        {
-            "title": "Bài tập tương tự phương trình bậc hai - Hoc247",
-            "link": "https://hoc247.net/",
-            "snippet": "Tổng hợp các dạng toán ứng dụng định lý Vi-ét tính giá trị biểu thức đối xứng...",
-        },
-    ]
-
-
-def mock_postprocess(results: list[dict[str, str]], _raw_text: str) -> list[dict[str, str]]:
-    seen_links = set()
-    cleaned = []
+def _dedupe_results(results: list[dict[str, str]]) -> list[dict[str, str]]:
+    seen_links: set[str] = set()
+    cleaned: list[dict[str, str]] = []
     for item in results:
-        link = item.get("link", "")
-        if link and link not in seen_links:
+        link = str(item.get("link") or "")
+        if link and link in seen_links:
+            continue
+        if link:
             seen_links.add(link)
-            cleaned.append(item)
+        cleaned.append(item)
     return cleaned
 
 
@@ -209,11 +168,9 @@ if css_path.exists():
 mount_cursor_fx()
 
 PIPELINE_STEPS = [
-    ("01", "OpenCV", "preprocess"),
-    ("02", "OCR", "tool1_ocr"),
-    ("03", "Keywords", "tool2_keywords"),
-    ("04", "Search", "tool3_search"),
-    ("05", "Post-process", "postprocess"),
+    ("01", "OCR", "tool1_ocr"),
+    ("02", "Keywords", "tool2_keywords"),
+    ("03", "Search", "tool3_search"),
 ]
 MAX_HISTORY = 15
 
@@ -282,37 +239,34 @@ def rerun_search_for_entry(
     raw_text: str,
     query_override: str | None = None,
 ) -> None:
-    """Re-run keywords/search/postprocess after user edits OCR or keyword text."""
+    """Re-run keywords/search after user edits OCR or keyword text."""
     timings = dict(entry["timings"])
-    with st.status("Đang tìm lại lời giải theo nội dung đã sửa...", expanded=True) as status:
-        if query_override is None:
-            st.write("1/3 Đang làm sạch đề & tách từ khóa (`tool2_keywords.py`)...")
+    try:
+        with st.status("Đang tìm lại lời giải theo nội dung đã sửa...", expanded=True) as status:
+            if query_override is None:
+                st.write("1/2 Đang làm sạch đề & tách từ khóa (`tool2_keywords.py`)...")
+                t0 = time.perf_counter()
+                query = get_runner("tool2_keywords")(raw_text)
+                timings["Keywords"] = time.perf_counter() - t0
+                search_step = "2/2"
+            else:
+                query = query_override
+                search_step = "1/1"
+
+            st.write(f"{search_step} Đang tìm kiếm lời giải (`tool3_search.py`)...")
             t0 = time.perf_counter()
-            query = get_runner("tool2_keywords", mock_keywords)(raw_text)
-            timings["Keywords"] = time.perf_counter() - t0
-            step_offset = 1
-            total_steps = 3
-        else:
-            query = query_override
-            step_offset = 0
-            total_steps = 2
+            final_results = _dedupe_results(get_runner("tool3_search")(query))
+            timings["Search"] = time.perf_counter() - t0
 
-        st.write(f"{step_offset + 1}/{total_steps} Đang tìm kiếm lời giải (`tool3_search.py`)...")
-        t0 = time.perf_counter()
-        raw_results = get_runner("tool3_search", mock_search)(query)
-        timings["Search"] = time.perf_counter() - t0
-
-        st.write(f"{step_offset + 2}/{total_steps} Đang lọc & xếp hạng kết quả (`postprocess.py`)...")
-        t0 = time.perf_counter()
-        final_results = get_runner("postprocess", mock_postprocess)(raw_results, raw_text)
-        timings["Post-process"] = time.perf_counter() - t0
-
-        total_time = sum(timings.values())
-        status.update(
-            label=f"Đã cập nhật kết quả mới ({total_time:.2f} giây)!",
-            state="complete",
-            expanded=False,
-        )
+            total_time = sum(timings.values())
+            status.update(
+                label=f"Đã cập nhật kết quả mới ({total_time:.2f} giây)!",
+                state="complete",
+                expanded=False,
+            )
+    except RuntimeError as exc:
+        st.error(str(exc))
+        return
 
     entry["raw_text"] = str(raw_text)
     entry["query"] = str(query)
@@ -341,8 +295,8 @@ def render_pipeline_results(entry: dict[str, Any], *, from_history: bool = False
 
     render_section_header(
         "01",
-        "So sánh ảnh gốc và ảnh sau tiền xử lý OpenCV",
-        "Đối chiếu trực quan ảnh đầu vào và đầu ra từ preprocess.py",
+        "So sánh ảnh gốc và ảnh sau xử lý OpenCV",
+        "Đối chiếu trực quan ảnh đầu vào và ảnh nhị phân hóa đưa vào OCR",
     )
     col1, col2 = st.columns(2, gap="medium")
     with col1:
@@ -357,7 +311,7 @@ def render_pipeline_results(entry: dict[str, Any], *, from_history: bool = False
         with st.container(border=True):
             st.image(
                 entry["proc_image"],
-                caption="Ảnh sau tiền xử lý (preprocess.py)",
+                caption="Ảnh sau xử lý OpenCV",
                 width="stretch",
             )
 
@@ -564,20 +518,12 @@ with st.sidebar:
         """
     )
 
-    force_mock = st.toggle(
-        "Bật chế độ giả lập (Mock Mode)",
-        value=not all(modules.values()),
-        help="Dùng dữ liệu mẫu cho những module chưa có file .py thật.",
-    )
-
     st.html('<div class="glass-sidebar-label">Trạng thái các Module</div>')
     mod_cards: list[str] = []
     for mod_name, label in MODULE_SPECS:
         is_ready = modules.get(mod_name) is not None
-        if is_ready and not force_mock:
+        if is_ready:
             pill_cls, pill_text = "glass-pill--live", "Live"
-        elif is_ready and force_mock:
-            pill_cls, pill_text = "glass-pill--mock", "Mock"
         else:
             pill_cls, pill_text = "glass-pill--wait", "Chưa có file"
 
@@ -612,8 +558,8 @@ arrow_svg = (
 )
 step_chips: list[str] = []
 for idx, (num, title, mod_name) in enumerate(PIPELINE_STEPS):
-    is_live = (not force_mock) and (modules.get(mod_name) is not None)
-    dot_color = "#10B981" if is_live else "#3B82F6"
+    is_live = modules.get(mod_name) is not None
+    dot_color = "#10B981" if is_live else "#F59E0B"
     step_chips.append(
         f'<span class="glass-step-chip">'
         f'<span class="glass-step-num">{num}</span>'
@@ -624,12 +570,8 @@ for idx, (num, title, mod_name) in enumerate(PIPELINE_STEPS):
     if idx < len(PIPELINE_STEPS) - 1:
         step_chips.append(arrow_svg)
 
-mode_label = (
-    f"Mock Mode ({ready_count}/{len(MODULE_SPECS)} module sẵn sàng)"
-    if force_mock
-    else f"Live Pipeline ({ready_count}/{len(MODULE_SPECS)} module sẵn sàng)"
-)
-mode_dot = "#3B82F6" if force_mock else "#10B981"
+mode_label = f"Live Pipeline ({ready_count}/{len(MODULE_SPECS)} module sẵn sàng)"
+mode_dot = "#10B981" if ready_count == len(MODULE_SPECS) else "#F59E0B"
 
 st.html(
     f"""
@@ -643,8 +585,8 @@ st.html(
         </div>
         <h1 class="glass-hero-title">Hệ thống Hỗ trợ Giải Bài Tập từ Ảnh</h1>
         <p class="glass-hero-subtitle">
-            Tải ảnh chụp đề bài hoặc chụp trực tiếp bằng webcam để chạy tự động qua 5 bước:
-            tiền xử lý ảnh, nhận diện chữ, tách từ khóa, tìm kiếm và tổng hợp lời giải.
+            Tải ảnh chụp đề bài hoặc chụp trực tiếp bằng webcam để chạy tự động qua 3 bước:
+            nhận diện chữ OCR, tách từ khóa và tìm kiếm lời giải.
         </p>
         <div class="glass-pipeline-flow">{"".join(step_chips)}</div>
     </section>
@@ -670,10 +612,11 @@ with tab_camera:
     if file_from_cam is not None:
         uploaded_file = file_from_cam
 
-def get_runner(mod_name: str, fallback_fn):
-    if not force_mock and modules.get(mod_name) is not None:
-        return modules[mod_name].run
-    return fallback_fn
+def get_runner(mod_name: str):
+    mod = modules.get(mod_name)
+    if mod is None:
+        raise RuntimeError(f"Thiếu file `{mod_name}.py` hoặc chưa định nghĩa hàm `run(...)`.")
+    return mod.run
 
 
 just_ran = False
@@ -841,14 +784,6 @@ else:
                 f"</div>"
             )
 
-            use_manual_cv = False
-            if (not force_mock) and (modules.get("preprocess") is not None):
-                use_manual_cv = st.checkbox(
-                    "Dùng thông số chỉnh tay thay cho preprocess.py",
-                    value=False,
-                    key="cv_use_manual",
-                )
-
     with col_live:
         with st.container(border=True):
             live_display = live_proc
@@ -873,53 +808,36 @@ else:
         # 4. Thực thi Pipeline theo từng bước & đo thời gian
         # -------------------------------------------------------------------
         timings: dict[str, float] = {}
-        with st.status("Đang xử lý ảnh đề bài...", expanded=True) as status:
-            # Bước 1: Tiền xử lý OpenCV
-            st.write("1/5 Đang tiền xử lý ảnh (`preprocess.py`)...")
-            t0 = time.perf_counter()
-            if (not force_mock) and (modules.get("preprocess") is not None) and (not use_manual_cv):
-                processed_img = modules["preprocess"].run(image_bgr)
-            else:
-                processed_img, _ = apply_opencv_preprocess(
-                    image_bgr,
-                    blur_ksize=cv_blur,
-                    mode=cv_mode,
-                    block_size=cv_block,
-                    c_offset=cv_c,
-                    thresh_val=cv_thresh,
+        processed_img = live_proc
+        try:
+            with st.status("Đang xử lý ảnh đề bài...", expanded=True) as status:
+                # Bước 1: OCR
+                st.write("1/3 Đang nhận diện văn bản (`tool1_ocr.py`)...")
+                t0 = time.perf_counter()
+                raw_text = get_runner("tool1_ocr")(processed_img)
+                timings["OCR"] = time.perf_counter() - t0
+
+                # Bước 2: Tách từ khóa
+                st.write("2/3 Đang làm sạch đề & tách từ khóa (`tool2_keywords.py`)...")
+                t0 = time.perf_counter()
+                query = get_runner("tool2_keywords")(raw_text)
+                timings["Keywords"] = time.perf_counter() - t0
+
+                # Bước 3: Tìm kiếm
+                st.write("3/3 Đang tìm kiếm lời giải (`tool3_search.py`)...")
+                t0 = time.perf_counter()
+                final_results = _dedupe_results(get_runner("tool3_search")(query))
+                timings["Search"] = time.perf_counter() - t0
+
+                total_time = sum(timings.values())
+                status.update(
+                    label=f"Hoàn tất trong {total_time:.2f} giây!",
+                    state="complete",
+                    expanded=False,
                 )
-            timings["OpenCV"] = time.perf_counter() - t0
-
-            # Bước 2: OCR
-            st.write("2/5 Đang nhận diện văn bản (`tool1_ocr.py`)...")
-            t0 = time.perf_counter()
-            raw_text = get_runner("tool1_ocr", mock_ocr)(processed_img)
-            timings["OCR"] = time.perf_counter() - t0
-
-            # Bước 3: Tách từ khóa
-            st.write("3/5 Đang làm sạch đề & tách từ khóa (`tool2_keywords.py`)...")
-            t0 = time.perf_counter()
-            query = get_runner("tool2_keywords", mock_keywords)(raw_text)
-            timings["Keywords"] = time.perf_counter() - t0
-
-            # Bước 4: Tìm kiếm
-            st.write("4/5 Đang tìm kiếm lời giải (`tool3_search.py`)...")
-            t0 = time.perf_counter()
-            raw_results = get_runner("tool3_search", mock_search)(query)
-            timings["Search"] = time.perf_counter() - t0
-
-            # Bước 5: Hậu xử lý
-            st.write("5/5 Đang lọc & xếp hạng kết quả (`postprocess.py`)...")
-            t0 = time.perf_counter()
-            final_results = get_runner("postprocess", mock_postprocess)(raw_results, raw_text)
-            timings["Post-process"] = time.perf_counter() - t0
-
-            total_time = sum(timings.values())
-            status.update(
-                label=f"Hoàn tất trong {total_time:.2f} giây!",
-                state="complete",
-                expanded=False,
-            )
+        except RuntimeError as exc:
+            st.error(str(exc))
+            st.stop()
 
         display_proc = processed_img
         if display_proc.ndim == 3 and display_proc.shape[2] == 3:
