@@ -4,18 +4,22 @@ tool1_ocr.py (Hoàng) — Nhận diện văn bản (OCR) từ ảnh sau tiền x
 Quy ước với app.py:
     run(processed_img: np.ndarray) -> str
 
-Thứ tự engine OCR tự động (ưu tiên local trước, rồi nhẹ RAM cho Cloud):
-1. PaddleOCR (nếu đã cài `paddleocr` — cấu hình tiếng Việt của nhóm, lazy-load)
-2. EasyOCR (nếu đã cài `easyocr`, lazy-load)
+Thứ tự engine OCR tự động:
+1. PaddleOCR (nếu đã cài `paddleocr` trên máy — cấu hình tiếng Việt của nhóm)
+2. EasyOCR (nếu đã cài `easyocr` trên máy)
 3. Gemini Vision API (nếu có `GEMINI_API_KEY` trong .env / Streamlit Secrets)
-4. OCR.space API miễn phí (fallback qua `requests`, hỗ trợ tiếng Việt `vnm`,
-   không cần cài thêm thư viện và không tốn RAM trên Streamlit Cloud)
+4. Tesseract OCR tiếng Việt (`vie+eng`) — chạy offline ngay trên Streamlit Cloud
+   nhờ `packages.txt` (`tesseract-ocr`, `tesseract-ocr-vie`), ~30 MB RAM, không giới hạn lượt
+5. OCR.space API miễn phí (fallback qua `requests`, Engine 2 -> Engine 1)
 """
 
 from __future__ import annotations
 
 import io
 import os
+import re
+import shutil
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -29,6 +33,7 @@ except ImportError:
 
 _paddle_engine: Any = None
 _easyocr_reader: Any = None
+_OCR_SPACE_NOTE_RE = re.compile(r"^\[Note:[^\]]*\]\s*", flags=re.IGNORECASE)
 
 
 def _to_uint8_array(img: np.ndarray) -> np.ndarray:
@@ -54,12 +59,13 @@ def _to_pil_rgb(img: np.ndarray) -> Image.Image:
     if arr.ndim == 2:
         return Image.fromarray(arr, mode="L").convert("RGB")
     if arr.ndim == 3 and arr.shape[2] >= 3:
-        # Ảnh OpenCV ở dạng BGR -> đảo sang RGB cho PIL
         return Image.fromarray(arr[:, :, :3][:, :, ::-1], mode="RGB")
     return Image.fromarray(arr).convert("RGB")
 
 
-def _encode_image_bytes(img: np.ndarray, *, max_side: int = 1600, max_kb: int = 900) -> tuple[bytes, str]:
+def _encode_image_bytes(
+    img: np.ndarray, *, max_side: int = 1600, max_kb: int = 900
+) -> tuple[bytes, str]:
     """Encode image compactly so APIs (especially OCR.space 1MB limit) succeed reliably."""
     pil = _to_pil_rgb(img)
     pil.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
@@ -70,6 +76,7 @@ def _encode_image_bytes(img: np.ndarray, *, max_side: int = 1600, max_kb: int = 
     if len(png_bytes) <= max_kb * 1024:
         return png_bytes, "image/png"
 
+    jpg_bytes = png_bytes
     for quality in (88, 76, 65):
         buf = io.BytesIO()
         pil.save(buf, format="JPEG", quality=quality, optimize=True)
@@ -113,7 +120,7 @@ def _run_paddleocr(img: np.ndarray) -> str | None:
                     txt = str(det[1][0]).strip()
                     if txt:
                         lines.append(txt)
-    return "\n".join(lines).strip()
+    return "\n".join(lines).strip() or None
 
 
 def _run_easyocr(img: np.ndarray) -> str | None:
@@ -126,7 +133,7 @@ def _run_easyocr(img: np.ndarray) -> str | None:
     if _easyocr_reader is None:
         _easyocr_reader = easyocr.Reader(["vi", "en"], gpu=False)
     lines = _easyocr_reader.readtext(_to_bgr(img), detail=0, paragraph=True)
-    return "\n".join(str(line).strip() for line in lines if str(line).strip()).strip()
+    return "\n".join(str(line).strip() for line in lines if str(line).strip()).strip() or None
 
 
 def _run_gemini_ocr(img: np.ndarray, api_key: str) -> str | None:
@@ -151,35 +158,86 @@ def _run_gemini_ocr(img: np.ndarray, api_key: str) -> str | None:
             types.Part.from_bytes(data=img_bytes, mime_type=mime),
         ],
     )
-    return (response.text or "").strip()
+    return (response.text or "").strip() or None
 
 
-def _run_ocr_space(img: np.ndarray) -> str | None:
-    # shortcut: dùng public demo key của OCR.space khi chưa cài PaddleOCR/EasyOCR và chưa đặt GEMINI_API_KEY; thêm GEMINI_API_KEY hoặc OCR_SPACE_API_KEY vào .env/Secrets để ổn định và không bị giới hạn lượt dùng chung
+def _find_tesseract_bin() -> str | None:
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    for win_path in (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+    ):
+        if Path(win_path).exists():
+            return win_path
+    return None
+
+
+def _run_tesseract(img: np.ndarray) -> str | None:
+    try:
+        import pytesseract
+    except ImportError:
+        return None
+
+    t_bin = _find_tesseract_bin()
+    if not t_bin:
+        return None
+    pytesseract.pytesseract.tesseract_cmd = t_bin
+
+    pil = _to_pil_rgb(img)
+    for lang in ("vie+eng", "eng"):
+        try:
+            text = pytesseract.image_to_string(pil, lang=lang, config="--psm 6")
+            cleaned = text.strip()
+            if cleaned:
+                return cleaned
+        except Exception:
+            continue
+    return None
+
+
+def _run_ocr_space(img: np.ndarray) -> tuple[str | None, str | None]:
+    # shortcut: dùng public demo key khi chưa đặt OCR_SPACE_API_KEY; trên Cloud nên dùng packages.txt (Tesseract) hoặc GEMINI_API_KEY để không bị giới hạn IP chung
     api_key = os.getenv("OCR_SPACE_API_KEY", "").strip() or "helloworld"
     img_bytes, mime = _encode_image_bytes(img, max_side=1600, max_kb=900)
     ext = "png" if mime == "image/png" else "jpg"
 
-    resp = requests.post(
-        "https://api.ocr.space/parse/image",
-        headers={"apikey": api_key},
-        files={"file": (f"question.{ext}", img_bytes, mime)},
-        data={
-            "language": "vnm",
-            "isOverlayRequired": "false",
-            "scale": "true",
-            "OCREngine": "1",
-        },
-        timeout=20,
+    last_err: str | None = None
+    attempts = (
+        {"language": "auto", "OCREngine": "2"},
+        {"language": "vnm", "OCREngine": "1"},
     )
-    resp.raise_for_status()
-    payload = resp.json()
-    if payload.get("IsErroredOnProcessing"):
-        return None
-
-    parsed = payload.get("ParsedResults") or []
-    texts = [str(item.get("ParsedText") or "").strip() for item in parsed]
-    return "\n".join(t for t in texts if t).strip()
+    for params in attempts:
+        try:
+            resp = requests.post(
+                "https://api.ocr.space/parse/image",
+                headers={"apikey": api_key},
+                files={"file": (f"question.{ext}", img_bytes, mime)},
+                data={"isOverlayRequired": "false", "scale": "true", **params},
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                last_err = f"OCR.space HTTP {resp.status_code}"
+                continue
+            payload = resp.json()
+            if payload.get("IsErroredOnProcessing"):
+                err_msg = payload.get("ErrorMessage") or payload.get("ErrorDetails") or "API error"
+                last_err = f"OCR.space: {err_msg}"
+                continue
+            parsed = payload.get("ParsedResults") or []
+            cleaned_parts: list[str] = []
+            for item in parsed:
+                raw = _OCR_SPACE_NOTE_RE.sub("", str(item.get("ParsedText") or "").strip()).strip()
+                if raw:
+                    cleaned_parts.append(raw)
+            joined = "\n".join(cleaned_parts).strip()
+            if joined:
+                return joined, None
+            last_err = "OCR.space không đọc thấy chữ trong vùng ảnh"
+        except Exception as exc:
+            last_err = f"OCR.space: {exc}"
+    return None, last_err
 
 
 def run(processed_img: np.ndarray) -> str:
@@ -187,41 +245,51 @@ def run(processed_img: np.ndarray) -> str:
     if processed_img is None or getattr(processed_img, "size", 0) == 0:
         return ""
 
-    # 1. PaddleOCR (local, ưu tiên nếu máy đã cài)
+    errors: list[str] = []
+
+    # 1. PaddleOCR (local)
     try:
         text = _run_paddleocr(processed_img)
         if text:
             return text
-    except Exception:
-        pass
+    except Exception as exc:
+        errors.append(f"PaddleOCR: {exc}")
 
-    # 2. EasyOCR (local, nếu máy đã cài)
+    # 2. EasyOCR (local)
     try:
         text = _run_easyocr(processed_img)
         if text:
             return text
-    except Exception:
-        pass
+    except Exception as exc:
+        errors.append(f"EasyOCR: {exc}")
 
-    # 3. Gemini Vision OCR (nếu có GEMINI_API_KEY trong .env hoặc Streamlit Secrets)
+    # 3. Gemini Vision OCR (nếu có GEMINI_API_KEY)
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gemini_key:
         try:
             text = _run_gemini_ocr(processed_img, gemini_key)
             if text:
                 return text
-        except Exception:
-            pass
+        except Exception as exc:
+            errors.append(f"Gemini OCR: {exc}")
 
-    # 4. OCR.space API miễn phí (không cần cài thêm gói, chạy mượt trên Cloud free)
+    # 4. Tesseract OCR tiếng Việt (offline, chạy ổn định trên Streamlit Cloud qua packages.txt)
     try:
-        text = _run_ocr_space(processed_img)
+        text = _run_tesseract(processed_img)
         if text:
             return text
-    except Exception:
-        pass
+    except Exception as exc:
+        errors.append(f"Tesseract: {exc}")
 
+    # 5. OCR.space API miễn phí (fallback cuối)
+    text, ocr_err = _run_ocr_space(processed_img)
+    if text:
+        return text
+    if ocr_err:
+        errors.append(ocr_err)
+
+    detail = f" ({'; '.join(errors[:2])})" if errors else ""
     return (
-        "[Không thể nhận diện văn bản từ ảnh — vui lòng kiểm tra kết nối mạng, "
-        "cắt sát vùng chữ rõ nét hơn hoặc thêm GEMINI_API_KEY vào .env / Secrets]"
+        f"[Không thể nhận diện văn bản từ ảnh{detail} — hãy thử cắt sát vùng chữ rõ hơn, "
+        "chỉnh thanh trượt OpenCV, hoặc thêm GEMINI_API_KEY vào Secrets]"
     )
