@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "image": "Screenshot 2026-12-19 085920.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 1. Xác định thành ngữ trong đoạn văn sau: “Lí Thông lân la gợi chuyện, rồi gạ cùng Thạch Sanh kết nghĩa anh em. Sớm mồ côi cha mẹ, tứ cố vô thân, nay có người săn sóc đến mình, Thạch Sanh cảm động, vui vẻ nhận lời” (Thạch Sanh) A. Kết nghĩa anh em. B. Mồ côi cha mẹ. C. Tứ cố vô thân. D. Đoạn văn trên không có thành ngữ.",
+    "stem": "Xác định thành ngữ trong đoạn văn sau: “Lí Thông lân la gợi chuyện, rồi gạ cùng Thạch Sanh kết nghĩa anh em. Sớm mồ côi cha mẹ, tứ cố vô thân, nay có người săn sóc đến mình, Thạch Sanh cảm động, vui vẻ nhận lời” (Thạch Sanh)",
+    "key_terms": ["thành ngữ", "Lí Thông", "Thạch Sanh", "tứ cố vô thân"]
+  },
+  {
+    "id": 2,
+    "image": "Screenshot 2026-12-19 090010.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 2. Câu thơ nào sau đây không nói về thân phận người phụ nữ xưa? A. Thuở trời đất nổi cơn gió bụi/ Khách má hồng nhiều nỗi truân chuyên (Chinh phụ ngâm) B. Đau đớn thay phận đàn bà/ Kiếp sinh ra thế biết là tại đâu? (Văn chiêu hồn) C. Hồng quần với khách hồng quần/ Đã xoay đến thế còn vần chưa tha (Truyện Kiều) D. Bấy lâu nghe tiếng má đào/ Mắt xanh chẳng để ai vào có không? (Truyện Kiều)",
+    "stem": "Câu thơ nào sau đây không nói về thân phận người phụ nữ xưa?",
+    "key_terms": ["câu thơ", "thân phận", "người phụ nữ xưa"]
+  },
+  {
+    "id": 3,
+    "image": "Screenshot 2026-12-19 090033.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 3. “Cố nhân tây từ Hoàng Hạc Lâu/ Yên hoa tam nguyệt há Dương Châu/ Cô phàm viễn ảnh bích không tận/ Duy kiến Trường Giang thiên tế lưu”. Đâu là từ chỉ thời gian trong những câu thơ trên? A. tây từ. B. tam nguyệt. C. viễn ảnh. D. thiên tế lưu.",
+    "stem": "“Cố nhân tây từ Hoàng Hạc Lâu/ Yên hoa tam nguyệt há Dương Châu/ Cô phàm viễn ảnh bích không tận/ Duy kiến Trường Giang thiên tế lưu”. Đâu là từ chỉ thời gian trong những câu thơ trên?",
+    "key_terms": ["Hoàng Hạc Lâu", "tam nguyệt", "từ chỉ thời gian"]
+  },
+  {
+    "id": 4,
+    "image": "Screenshot 2026-12-19 090040.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 4. “Dưới mặt trời, nước mưa vẫn còn róc rách, lăn tăn, luồn lỏi chảy thành hàng vạn dòng mỏng manh, buốt lạnh. Từ trong các bụi rậm xa gần, những chú chồn, những con dũi với bộ lông ướt mềm vừa mừng rỡ, vừa lo lắng, nối tiếp nhau nhảy ra rồi biến mất”. Đoạn văn sử dụng bao nhiêu từ láy? A. 2 từ. B. 3 từ. C. 4 từ. D. 5 từ.",
+    "stem": "“Dưới mặt trời, nước mưa vẫn còn róc rách, lăn tăn, luồn lỏi chảy thành hàng vạn dòng mỏng manh, buốt lạnh. Từ trong các bụi rậm xa gần, những chú chồn, những con dũi với bộ lông ướt mềm vừa mừng rỡ, vừa lo lắng, nối tiếp nhau nhảy ra rồi biến mất”. Đoạn văn sử dụng bao nhiêu từ láy?",
+    "key_terms": ["róc rách", "lăn tăn", "từ láy"]
+  },
+  {
+    "id": 5,
+    "image": "Screenshot 2026-12-19 090119.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 5. Là các sự vật, hiện tượng, trạng thái đời sống được xây dựng cụ thể sống động bằng ngôn từ, vừa khơi dậy cảm giác vừa gợi ra những ý nghĩa tinh thần nhất định đối với người đọc. Nhận định trên nhắc đến đặc điểm của yếu tố nào trong thơ? A. Vần thơ. B. Nhịp điệu. C. Hình ảnh. D. Nhân vật trữ tình.",
+    "stem": "Là các sự vật, hiện tượng, trạng thái đời sống được xây dựng cụ thể sống động bằng ngôn từ, vừa khơi dậy cảm giác vừa gợi ra những ý nghĩa tinh thần nhất định đối với người đọc. Nhận định trên nhắc đến đặc điểm của yếu tố nào trong thơ?",
+    "key_terms": ["sự vật", "hiện tượng", "ngôn từ", "yếu tố nào trong thơ"]
+  },
+  {
+    "id": 6,
+    "image": "Screenshot 2026-12-19 090125.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 6. Hai câu: “Phía bắc núi Bắc núi muôn trùng/ Phía nam núi Nam sóng muôn đợt” sử dụng biện pháp nghệ thuật gì? A. nói quá. B. ẩn dụ. C. điển tích. D. liệt kê.",
+    "stem": "Hai câu: “Phía bắc núi Bắc núi muôn trùng/ Phía nam núi Nam sóng muôn đợt” sử dụng biện pháp nghệ thuật gì?",
+    "key_terms": ["Phía bắc núi Bắc", "Phía nam núi Nam", "biện pháp nghệ thuật"]
+  },
+  {
+    "id": 7,
+    "image": "Screenshot 2026-12-19 090136.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 8. Chọn từ viết đúng chính tả trong các từ sau: A. dữ dằn. B. hung giữ. C. rữ rìn. D. dữ của.",
+    "stem": "Chọn từ viết đúng chính tả trong các từ sau:",
+    "key_terms": ["viết đúng chính tả", "dữ dằn", "hung giữ"]
+  },
+  {
+    "id": 8,
+    "image": "Screenshot 2026-12-19 090146.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 9. Xác định từ viết sai chính tả trong câu văn sau: “Ở dưới gần cụm lá sả, hai ba chú mái tơ thi nhau dụi đất, thỉnh thoảng lại rũ cánh phành phạch”. (Theo Tô Hoài) A. lá sả. B. dụi đất. C. rũ cánh. D. không có từ sai.",
+    "stem": "Xác định từ viết sai chính tả trong câu văn sau: “Ở dưới gần cụm lá sả, hai ba chú mái tơ thi nhau dụi đất, thỉnh thoảng lại rũ cánh phành phạch”. (Theo Tô Hoài)",
+    "key_terms": ["lá sả", "dụi đất", "rũ cánh", "Tô Hoài"]
+  },
+  {
+    "id": 9,
+    "image": "Screenshot 2026-12-19 090158.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 11. Chọn một từ để điền vào chỗ trống trong câu ca dao sau: “Hoa lài, hoa lựu, hoa ngâu/ Sao bằng hoa bưởi thơm ....... dịu dàng”. A. thơm. B. xanh. C. tươi. D. lâu.",
+    "stem": "Chọn một từ để điền vào chỗ trống trong câu ca dao sau: “Hoa lài, hoa lựu, hoa ngâu/ Sao bằng hoa bưởi thơm ....... dịu dàng”.",
+    "key_terms": ["Hoa lài", "hoa lựu", "hoa ngâu", "hoa bưởi"]
+  },
+  {
+    "id": 10,
+    "image": "Screenshot 2026-12-19 090204.png",
+    "category": "Tiếng Việt",
+    "ground_truth": "Câu 12. Dòng nào sau đây không bao gồm các từ đồng nghĩa? A. To, lớn, vĩ đại, khổng lồ. B. Bé, con con, tí hon. C. Cao, lộc ngộc, lòng khòng. D. Thấp, nhỏ nhắn, nhỏ nhen.",
+    "stem": "Dòng nào sau đây không bao gồm các từ đồng nghĩa?",
+    "key_terms": ["không bao gồm", "từ đồng nghĩa"]
+  },
+  {
+    "id": 11,
+    "image": "Screenshot 2026-12-19 090254.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 31. Before you end your presentation, you need to run _______ all of the key points again. A. with. B. into. C. about. D. over.",
+    "stem": "Before you end your presentation, you need to run _______ all of the key points again.",
+    "key_terms": ["Before you end your presentation", "key points again"]
+  },
+  {
+    "id": 12,
+    "image": "Screenshot 2026-12-19 090302.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 32. I hoped to see Andrew at the party, but he _______ before I arrived. A. left. B. would leave. C. had left. D. had been leaving.",
+    "stem": "I hoped to see Andrew at the party, but he _______ before I arrived.",
+    "key_terms": ["hoped to see Andrew", "before I arrived"]
+  },
+  {
+    "id": 13,
+    "image": "Screenshot 2026-12-19 090310.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 33. Grace writes the most inspiring song lyrics, but she can’t rap _______ her competitors. A. as good as. B. as well as. C. better than. D. so good as.",
+    "stem": "Grace writes the most inspiring song lyrics, but she can’t rap _______ her competitors.",
+    "key_terms": ["Grace writes the most inspiring song lyrics", "competitors"]
+  },
+  {
+    "id": 14,
+    "image": "Screenshot 2026-12-19 090317.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 34. Laura wants to become a novelist, so she needs to learn skills of _______. A. writing to create. B. writing and creating. C. written creativity. D. creative writing.",
+    "stem": "Laura wants to become a novelist, so she needs to learn skills of _______.",
+    "key_terms": ["Laura wants to become a novelist", "learn skills"]
+  },
+  {
+    "id": 15,
+    "image": "Screenshot 2026-12-19 090322.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 35. A mukbang is an online show in which a host consumes _______ of food while interacting with the audience. A. a large number. B. huge amounts. C. too much. D. many.",
+    "stem": "A mukbang is an online show in which a host consumes _______ of food while interacting with the audience.",
+    "key_terms": ["mukbang is an online show", "consumes", "audience"]
+  },
+  {
+    "id": 16,
+    "image": "Screenshot 2026-12-19 090329.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 36. I ate the loaf of bread for breakfast, but it kept me going until the late afternoon. A. the. B. for breakfast. C. kept. D. late.",
+    "stem": "I ate the loaf of bread for breakfast, but it kept me going until the late afternoon.",
+    "key_terms": ["loaf of bread for breakfast", "late afternoon"]
+  },
+  {
+    "id": 17,
+    "image": "Screenshot 2026-12-19 090333.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 37. Yoghurt, one of the healthiest snacks, are advised for people with daily calcium needs. A. one of. B. healthiest. C. are. D. daily.",
+    "stem": "Yoghurt, one of the healthiest snacks, are advised for people with daily calcium needs.",
+    "key_terms": ["Yoghurt", "healthiest snacks", "daily calcium needs"]
+  },
+  {
+    "id": 18,
+    "image": "Screenshot 2026-12-19 090336.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 38. My student told me that out of the four IELTS’s skills, writing is not his strength. A. My. B. out of the. C. IELTS’s skills. D. strength.",
+    "stem": "My student told me that out of the four IELTS’s skills, writing is not his strength.",
+    "key_terms": ["four IELTS", "writing is not his strength"]
+  },
+  {
+    "id": 19,
+    "image": "Screenshot 2026-12-19 090343.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 39. The little Nikolas is so excited since she will have an outing next Friday for some photoshoots. A. little. B. she. C. an. D. some.",
+    "stem": "The little Nikolas is so excited since she will have an outing next Friday for some photoshoots.",
+    "key_terms": ["little Nikolas", "outing next Friday", "photoshoots"]
+  },
+  {
+    "id": 20,
+    "image": "Screenshot 2026-12-19 090349.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 40. Tom’s work as a college admissions officer, who is part-time, brings him some social skills. A. a. B. who. C. him. D. skills.",
+    "stem": "Tom’s work as a college admissions officer, who is part-time, brings him some social skills.",
+    "key_terms": ["college admissions officer", "part-time", "social skills"]
+  },
+  {
+    "id": 21,
+    "image": "Screenshot 2026-12-19 090357.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 41. Jack said, “Daisy, I think you’d better go to the dentist’s tomorrow.” A. Jack told Daisy to go to a better dentist the next day. B. Jack advised Daisy to visit a dentist the following day. C. Jack told Daisy that he thought it was better to see a dentist. D. Jack said to Daisy about his going to the dentist’s the day after.",
+    "stem": "Jack said, “Daisy, I think you’d better go to the dentist’s tomorrow.”",
+    "key_terms": ["Jack said", "Daisy", "dentist", "tomorrow"]
+  },
+  {
+    "id": 22,
+    "image": "Screenshot 2026-12-19 090401.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 42. There was a terrible fire due to difficult access for the fire fighters. A. The fire fighters would have had easy access if the fire had not been terrible. B. The fire would not be so terrible if the fire fighters had easy access. C. Unless the fire was controlled, the fire fighters could not have access. D. If the fire fighters had had easy access, the fire would have been controlled.",
+    "stem": "There was a terrible fire due to difficult access for the fire fighters.",
+    "key_terms": ["terrible fire due to difficult access", "fire fighters"]
+  },
+  {
+    "id": 23,
+    "image": "Screenshot 2026-12-19 090405.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 43. This chocolate box is sweet, but the other two boxes are too sweet. A. Of the three chocolate boxes, this box is the least sweet. B. The other two chocolate boxes are less sweet than this box. C. No other chocolate is sweeter than this box of chocolate. D. One of the three boxes of chocolate is too sweet to eat.",
+    "stem": "This chocolate box is sweet, but the other two boxes are too sweet.",
+    "key_terms": ["chocolate box is sweet", "other two boxes"]
+  },
+  {
+    "id": 24,
+    "image": "Screenshot 2026-12-19 090409.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 44. Attention! Reduce the heat so as not to burn the food. A. Reduce the heat quickly so that you can burn the food. B. If you reduce the heat, the food would not be burnt. C. The heat must be reduced so that the food is not burnt. D. The food will be burnt quickly if the heat is reduced.",
+    "stem": "Attention! Reduce the heat so as not to burn the food.",
+    "key_terms": ["Attention", "Reduce the heat", "burn the food"]
+  },
+  {
+    "id": 25,
+    "image": "Screenshot 2026-12-19 090413.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 45. The tourist island is losing its customers possibly because of its prices. A. It is possible that customers will not come to the expensive tourist island. B. The tourist island’s possible loss of customers is due to its high prices. C. Prices may be a reason for the current loss of customers on the tourist island. D. The tourist island will increase its prices, causing a loss of customers.",
+    "stem": "The tourist island is losing its customers possibly because of its prices.",
+    "key_terms": ["tourist island is losing its customers", "prices"]
+  },
+  {
+    "id": 26,
+    "image": "Screenshot 2026-12-19 090442.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 31: Being used in nearly all walks of life, QR codes bring us convenience. A. desire B. desirably C. desirable D. desirability",
+    "stem": "Being used in nearly all walks of life, QR codes bring us convenience.",
+    "key_terms": ["walks of life", "QR codes", "convenience"]
+  },
+  {
+    "id": 27,
+    "image": "Screenshot 2026-12-19 090450.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 32. Most employers look for critical thinking skills hard for them, so I........ now that I'm in college. A. would have trained B. am training C. was training D. trained",
+    "stem": "Most employers look for critical thinking skills hard for them, so I........ now that I'm in college.",
+    "key_terms": ["employers look for critical thinking skills", "college"]
+  },
+  {
+    "id": 28,
+    "image": "Screenshot 2026-12-19 090454.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 33: Don't rush. We still have.....time to make an impressive presentation by the end of April. A. most B. a lot C. plenty of D. many of",
+    "stem": "Don't rush. We still have.....time to make an impressive presentation by the end of April.",
+    "key_terms": ["Don't rush", "impressive presentation", "end of April"]
+  },
+  {
+    "id": 29,
+    "image": "Screenshot 2026-12-19 090500.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 34: Small handmade gifts are often considered...... store-bought gifts or money gifts. A. as meaningful as B. more meaningful C. as meaningful D. the most meaningful",
+    "stem": "Small handmade gifts are often considered...... store-bought gifts or money gifts.",
+    "key_terms": ["Small handmade gifts", "store-bought gifts"]
+  },
+  {
+    "id": 30,
+    "image": "Screenshot 2026-12-19 090503.png",
+    "category": "Tiếng Anh",
+    "ground_truth": "Câu 35: Business people look..... selling as many of their products as possible. A. out B. into C. ahead D. forward to",
+    "stem": "Business people look..... selling as many of their products as possible.",
+    "key_terms": ["Business people look", "selling as many", "products as possible"]
+  }
+]
