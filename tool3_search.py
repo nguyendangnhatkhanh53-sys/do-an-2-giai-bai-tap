@@ -6,16 +6,15 @@ Quy ước với app.py:
     Mỗi phần tử gồm: {"title": str, "link": str, "snippet": str}
 
 Thứ tự nguồn tìm kiếm tự động:
-1. Serper API (Google Search thật) nếu có biến môi trường SERPER_API_KEY
+1. Serper API (Google Search thật) nếu có SERPER_API_KEY
 2. Google Custom Search JSON API nếu có GOOGLE_API_KEY và GOOGLE_CSE_ID
 3. Tavily Search API nếu có TAVILY_API_KEY
-4. Chế độ không cần API key (fallback): tra cứu Wikipedia tiếng Việt + link
-   tìm nhanh trực tiếp trên Google, VietJack, Loigiaihay, Hoc247.
+4. Chế độ không cần API key (fallback): làm sạch dấu chỗ trống (..... / ____)
+   và trả về bộ link tìm kiếm trực tiếp trên Google, VietJack, Loigiaihay, Hoc247.
 """
 
 from __future__ import annotations
 
-import html
 import os
 import re
 from urllib.parse import quote_plus
@@ -23,14 +22,12 @@ from urllib.parse import quote_plus
 import requests
 
 _TIMEOUT = 10
-_HEADERS = {
-    "User-Agent": "CVHomeworkSolver/1.0 (+https://github.com/nguyendangnhatkhanh53-sys/do-an-2-giai-bai-tap)"
-}
+_BLANKS_RE = re.compile(r"[._…]{2,}")
 
 
-def _clean_html(text: str) -> str:
-    no_tags = re.sub(r"<[^>]+>", "", text or "")
-    return " ".join(html.unescape(no_tags).split())
+def _normalize_search_query(query: str) -> str:
+    cleaned = _BLANKS_RE.sub(" ", query or "")
+    return " ".join(cleaned.split()).strip()
 
 
 def _search_serper(query: str, max_results: int, api_key: str) -> list[dict[str, str]]:
@@ -129,67 +126,35 @@ def _search_tavily(query: str, max_results: int, api_key: str) -> list[dict[str,
     return results
 
 
-def _search_vietnamese_wikipedia(query: str, limit: int = 2) -> list[dict[str, str]]:
-    resp = requests.get(
-        "https://vi.wikipedia.org/w/api.php",
-        headers=_HEADERS,
-        params={
-            "action": "query",
-            "list": "search",
-            "srsearch": query,
-            "utf8": "1",
-            "format": "json",
-            "srlimit": limit,
-        },
-        timeout=5,
-    )
-    resp.raise_for_status()
-    items = resp.json().get("query", {}).get("search", [])
-    results: list[dict[str, str]] = []
-    for item in items:
-        title = str(item.get("title") or "").strip()
-        if not title:
-            continue
-        slug = quote_plus(title.replace(" ", "_"))
-        results.append(
-            {
-                "title": f"{title} — Wikipedia Tiếng Việt",
-                "link": f"https://vi.wikipedia.org/wiki/{slug}",
-                "snippet": _clean_html(str(item.get("snippet") or "")),
-            }
-        )
-    return results
-
-
 def _build_direct_study_links(query: str) -> list[dict[str, str]]:
     encoded = quote_plus(query)
     return [
         {
             "title": f"Tìm lời giải trên Google: {query}",
             "link": f"https://www.google.com/search?q={encoded}",
-            "snippet": "Mở trực tiếp kết quả tìm kiếm Google cho câu truy vấn vừa tách từ đề bài.",
+            "snippet": "Mở trực tiếp kết quả tìm kiếm Google cho đúng câu hỏi vừa trích xuất.",
         },
         {
-            "title": f"Tìm hướng dẫn chi tiết trên VietJack: {query}",
+            "title": f"Tìm lời giải trên VietJack: {query}",
             "link": f"https://www.google.com/search?q={quote_plus(f'site:vietjack.com {query}')}",
-            "snippet": "Lọc kết quả lời giải bài tập Toán, Văn, Anh, Lý, Hóa từ VietJack.",
+            "snippet": "Lọc kết quả đáp án & giải thích chi tiết trên VietJack.",
         },
         {
-            "title": f"Tìm lời giải nhanh trên Loigiaihay: {query}",
+            "title": f"Tìm lời giải trên Loigiaihay: {query}",
             "link": f"https://www.google.com/search?q={quote_plus(f'site:loigiaihay.com {query}')}",
-            "snippet": "Lọc kết quả lời giải chi tiết theo chương trình SGK từ Loigiaihay.",
+            "snippet": "Lọc kết quả lời giải theo SGK và đề luyện thi trên Loigiaihay.",
         },
         {
             "title": f"Tìm bài tập tương tự trên Hoc247: {query}",
             "link": f"https://www.google.com/search?q={quote_plus(f'site:hoc247.net {query}')}",
-            "snippet": "Tham khảo lời giải và các dạng bài tập cùng chuyên đề trên Hoc247.",
+            "snippet": "Tham khảo đáp án và các dạng câu hỏi tương tự trên Hoc247.",
         },
     ]
 
 
 def run(query: str, max_results: int = 5) -> list[dict[str, str]]:
     """Tìm kiếm danh sách lời giải phù hợp cho câu truy vấn `query`."""
-    cleaned_query = " ".join((query or "").split())
+    cleaned_query = _normalize_search_query(query)
     if not cleaned_query:
         return []
 
@@ -226,12 +191,6 @@ def run(query: str, max_results: int = 5) -> list[dict[str, str]]:
         except Exception:
             pass
 
-    # 4. Fallback không cần API key: link tìm trực tiếp + kiến thức Wikipedia TV
-    # shortcut: chưa có search API key thì trả về link Google/SGK trực tiếp + Wikipedia; thêm SERPER_API_KEY vào .env/Secrets để trả về kết quả Google Search chi tiết tự động
-    results = _build_direct_study_links(cleaned_query)
-    try:
-        wiki_results = _search_vietnamese_wikipedia(cleaned_query, limit=2)
-        results = wiki_results + results
-    except Exception:
-        pass
-    return results[:limit]
+    # 4. Fallback không cần API key: bộ link tìm trực tiếp đúng nguồn học tập (không gọi Wikipedia lạc đề)
+    # shortcut: chưa có search API key thì mở thẳng link Google/VietJack/Loigiaihay/Hoc247; thêm SERPER_API_KEY vào .env/Secrets để kéo trực tiếp kết quả Google vào thẻ
+    return _build_direct_study_links(cleaned_query)[:limit]
