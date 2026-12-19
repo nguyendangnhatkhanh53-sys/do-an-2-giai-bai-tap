@@ -1,6 +1,6 @@
 # Hệ thống Hỗ trợ Giải Bài Tập Tự Động từ Ảnh
 
-> **Đồ án 2 — Môn Thị giác Máy tính** · Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
+> **Đồ án 2 — Môn Nhập môn Công nghệ Thông tin** · Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://do-an-2-giai-bai-tap.streamlit.app)
 
@@ -110,16 +110,3 @@ SERPER_API_KEY = "your-serper-api-key"
 1. Đẩy các file nguồn lên GitHub (bao gồm `packages.txt` để server tự cài `tesseract-ocr` và `tesseract-ocr-vie`).
 2. Vào [share.streamlit.io](https://share.streamlit.io) → **Create app** → chọn repo, nhánh `main`, tệp chính `app.py` → bấm **Deploy**.
 3. Khi cập nhật code sau này, chỉ cần commit/upload file mới lên GitHub — Streamlit Cloud sẽ tự động cập nhật lại web.
-
----
-
-## Thành viên nhóm
-
-| Thành viên | MSSV | Phụ trách |
-| :--- | :---: | :--- |
-| Nguyễn Đặng Nhật Khánh | 26127210 | Giao diện Web Glassify (`app.py`, `cropper.py`, `cursor_fx.py`), tích hợp Pipeline & Deploy |
-| Chúng Gia Thành | 26127423 | Xử lý ảnh OpenCV |
-| Hoàng | *(cập nhật)* | Nhận diện chữ OCR (`tool1_ocr.py`) |
-| Mai Hải Sơn | 26127395 | Làm sạch & tách từ khóa (`tool2_keywords.py`) |
-| Dũng | *(cập nhật)* | Tìm kiếm lời giải (`tool3_search.py`) |
-| Lê Xuân Hiếu | 26127124 | Lọc, đánh giá & tổng hợp kết quả |
